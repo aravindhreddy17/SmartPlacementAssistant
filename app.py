@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, session, flash, send_file
+from flask import Flask, render_template, request, redirect, session, flash, send_file, send_from_directory
 from flask_sqlalchemy import SQLAlchemy
 from flask_mail import Mail, Message
 from werkzeug.utils import secure_filename
@@ -7,6 +7,11 @@ import os
 
 app = Flask(__name__)
 
+app.config["SECRET_KEY"] = "placement123"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///placement.db"
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["UPLOAD_FOLDER"] = "uploads"
+
 app.config["MAIL_SERVER"] = "smtp.gmail.com"
 app.config["MAIL_PORT"] = 587
 app.config["MAIL_USE_TLS"] = True
@@ -14,11 +19,6 @@ app.config["MAIL_USERNAME"] = "YOUR_GMAIL@gmail.com"
 app.config["MAIL_PASSWORD"] = "YOUR_APP_PASSWORD"
 
 mail = Mail(app)
-
-app.secret_key = "your_secret_key"
-
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///placement.db"
-app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
 
@@ -29,11 +29,33 @@ class Student(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
     name = db.Column(db.String(100))
-
     email = db.Column(db.String(100), unique=True)
-
     password = db.Column(db.String(100))
 
+    phone = db.Column(db.String(15))
+
+    gender = db.Column(db.String(20))
+
+    dob = db.Column(db.String(30))
+
+    tenth_school = db.Column(db.String(200))
+    tenth_percentage = db.Column(db.Float)
+
+    qualification = db.Column(db.String(20))   # Inter / Diploma
+
+    inter_college = db.Column(db.String(200))
+    inter_percentage = db.Column(db.Float)
+
+    diploma_college = db.Column(db.String(200))
+    diploma_percentage = db.Column(db.Float)
+
+    btech_college = db.Column(db.String(200))
+    branch = db.Column(db.String(100))
+
+    skills = db.Column(db.Text)
+
+    current_address = db.Column(db.Text)
+    permanent_address = db.Column(db.Text)
 
 # -------------------- COMPANY --------------------
 
@@ -46,6 +68,10 @@ class Company(db.Model):
     package = db.Column(db.String(50))
 
     location = db.Column(db.String(100))
+
+    min_cgpa = db.Column(db.Float)
+
+    eligible_branch = db.Column(db.String(100))
 
 
 # -------------------- APPLICATION --------------------
@@ -76,7 +102,12 @@ with app.app_context():
 
 # -------------------- LOGIN --------------------
 
-@app.route("/", methods=["GET", "POST"])
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+@app.route("/login", methods=["GET", "POST"])
 def login():
 
     if request.method == "POST":
@@ -99,7 +130,7 @@ def login():
         else:
 
             flash("Invalid Email or Password", "danger")
-            return redirect("/")
+            return redirect("/login")
 
     return render_template("login.html")
 
@@ -270,7 +301,7 @@ Best Wishes!
 def my_applications():
 
     if "email" not in session:
-        return redirect("/")
+        return redirect("/login")
 
     apps = Application.query.filter_by(
         student_email=session["email"]
@@ -293,32 +324,42 @@ def add_sample():
 
             Company(
                 company_name="TCS",
-                package="4 LPA",
-                location="Hyderabad"
+                package="3.5 LPA",
+                location="Hyderabad",
+                min_cgpa=6.5,
+                eligible_branch="CSE,ECE,EEE"
             ),
 
             Company(
                 company_name="Infosys",
                 package="5 LPA",
-                location="Bangalore"
+                location="Bangalore",
+                min_cgpa=6.0,
+                eligible_branch="CSE,ECE,EEE"
             ),
 
             Company(
                 company_name="Accenture",
                 package="6 LPA",
-                location="Chennai"
+                location="Chennai",
+                min_cgpa=6.0,
+                eligible_branch="CSE,ECE,EEE"
             ),
 
             Company(
                 company_name="Wipro",
                 package="4.5 LPA",
-                location="Pune"
+                location="Pune",
+                min_cgpa=5.5,
+                eligible_branch="CSE,ECE,EEE"
             ),
 
             Company(
                 company_name="Capgemini",
                 package="5.5 LPA",
-                location="Hyderabad"
+                location="Hyderabad",
+                min_cgpa=6.0,
+                eligible_branch="CSE,ECE,EEE"
             )
 
         ]
@@ -327,6 +368,35 @@ def add_sample():
         db.session.commit()
 
     return redirect("/companies")
+
+# -------------------- RESUME PARSER --------------------
+
+def extract_resume_data(pdf_path):
+
+    import pdfplumber
+
+    text = ""
+
+    with pdfplumber.open(pdf_path) as pdf:
+        for page in pdf.pages:
+            text += page.extract_text() or ""
+
+    skills = []
+
+    skill_list = [
+        "Python","Java","C","C++","HTML","CSS","JavaScript",
+        "SQL","Flask","Django","React","Arduino","ESP32",
+        "Machine Learning","AI","IoT","Drone","TensorFlow"
+    ]
+
+    for skill in skill_list:
+        if skill.lower() in text.lower():
+            skills.append(skill)
+
+    return {
+        "skills": ", ".join(skills),
+        "text": text
+    }
 
 # -------------------- RESUME UPLOAD --------------------
 
@@ -352,6 +422,23 @@ def resume():
                     filename
                 )
             )
+            filepath = os.path.join(
+                app.config["UPLOAD_FOLDER"],
+                filename
+            )
+
+            data = extract_resume_data(filepath)
+
+            student = Student.query.filter_by(
+                email=session["email"]
+            ).first()
+
+            if student:
+
+                if data["skills"]:
+                    student.skills = data["skills"]
+
+                db.session.commit()
 
             r = Resume(
                 student_email=session["email"],
@@ -369,21 +456,21 @@ def resume():
 
 # -------------------- ADMIN LOGIN --------------------
 
-@app.route("/admin", methods=["GET", "POST"])
+@app.route("/admin", methods=["GET","POST"])
 def admin():
 
     if request.method == "POST":
 
-        username = request.form["username"]
+        email = request.form["email"]
         password = request.form["password"]
 
-        if username == "admin" and password == "admin123":
+        if email == "admin@gmail.com" and password == "admin123":
 
             session["admin"] = True
-            flash("Admin Login Successful!", "success")
+
             return redirect("/admin_dashboard")
 
-        flash("Invalid Admin Credentials", "danger")
+        flash("Invalid Admin Credentials","danger")
 
     return render_template("admin_login.html")
 
@@ -555,13 +642,14 @@ def profile():
         resume=resume
     )
 
+
 # -------------------- EDIT PROFILE --------------------
 
 @app.route("/edit_profile", methods=["GET", "POST"])
 def edit_profile():
 
     if "email" not in session:
-        return redirect("/")
+        return redirect("/login")
 
     student = Student.query.filter_by(
         email=session["email"]
@@ -569,13 +657,58 @@ def edit_profile():
 
     if request.method == "POST":
 
-        student.name = request.form["name"]
+        student.phone = request.form["phone"]
+        student.gender = request.form["gender"]
+        student.dob = request.form["dob"]
 
-        student.password = request.form["password"]
+        student.tenth_school = request.form["tenth_school"]
 
+        student.tenth_percentage = (
+            float(request.form["tenth_percentage"])
+            if request.form["tenth_percentage"]
+            else None
+        )
+
+
+        student.qualification = request.form["qualification"]
+
+        # Temporary: qualification details
+        student.inter_college = request.form["inter_college"]
+
+        student.inter_percentage = (
+            float(request.form["inter_percentage"])
+            if request.form["inter_percentage"]
+            else None
+        )
+
+        student.diploma_college = request.form["diploma_college"]
+
+        student.diploma_percentage = (
+            float(request.form["diploma_percentage"])
+            if request.form["diploma_percentage"]
+            else None
+        )
+
+        student.btech_college = request.form["btech_college"]
+
+        student.branch = request.form["branch"]
+
+        student.cgpa = (
+            float(request.form["cgpa"])
+            if request.form["cgpa"]
+            else None
+        )
+
+        student.skills = request.form["skills"]
+
+        student.current_address = request.form["current_address"]
+        student.permanent_address = request.form["permanent_address"]
+
+        student.skills = request.form["skills"]
+        
         db.session.commit()
 
-        session["name"] = student.name
+        flash("Profile Updated Successfully ✅", "success")
 
         return redirect("/profile")
 

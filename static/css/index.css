@@ -1,0 +1,419 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+
+    min-height:100vh;
+
+    margin:0;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    overflow:hidden;
+
+    background:linear-gradient(-45deg,
+    #0f172a,
+    #1e3a8a,
+    #2563eb,
+    #7c3aed);
+
+    background-size:400% 400%;
+
+    animation:gradient 12s ease infinite;
+
+}
+
+@keyframes gradient{
+
+0%{
+background-position:0% 50%;
+}
+
+50%{
+background-position:100% 50%;
+}
+
+100%{
+background-position:0% 50%;
+}
+
+}
+
+.card-box{
+
+    width:450px;
+
+    padding:45px;
+
+    text-align:center;
+
+    border-radius:25px;
+
+    background:rgba(255,255,255,.12);
+
+    backdrop-filter:blur(18px);
+
+    border:1px solid rgba(255,255,255,.2);
+
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+
+    transform-style: preserve-3d;
+    
+    transition: transform .15s ease;
+    
+    will-change: transform;
+
+}
+
+.btn{
+
+display:block;
+
+width:100%;
+
+padding:14px;
+
+margin-top:18px;
+
+border-radius:12px;
+
+text-decoration:none;
+
+font-weight:600;
+
+font-size:17px;
+
+transition:.35s;
+
+}
+
+.student-btn{
+
+background:#0ea5e9;
+
+color:white;
+
+}
+
+.student-btn:hover{
+
+background:#0284c7;
+
+transform:translateY(-3px);
+
+box-shadow:0 10px 25px rgba(14,165,233,.45);
+
+}
+
+.register-btn{
+
+background:#22c55e;
+
+color:white;
+
+}
+
+.register-btn:hover{
+
+background:#16a34a;
+
+transform:translateY(-3px);
+
+box-shadow:0 10px 25px rgba(34,197,94,.45);
+
+}
+
+.admin-btn{
+
+background:#111827;
+
+color:white;
+
+}
+
+.admin-btn:hover{
+
+background:black;
+
+transform:translateY(-3px);
+
+box-shadow:0 10px 25px rgba(0,0,0,.45);
+
+}
+.card-box{
+
+    animation: popup 1s ease;
+}
+
+@keyframes popup{
+
+    0%{
+        opacity:0;
+        transform:translateY(80px) scale(0.8);
+    }
+
+    100%{
+        opacity:1;
+        transform:translateY(0px) scale(1);
+    }
+
+}
+
+h1{
+
+    animation: rocket 2s infinite alternate;
+}
+
+@keyframes rocket{
+
+    from{
+        transform:translateY(0px);
+    }
+
+    to{
+        transform:translateY(-15px);
+    }
+
+}
+
+.btn{
+
+    transition:0.35s;
+}
+
+.btn:hover{
+
+    transform:translateY(-6px) scale(1.03);
+    box-shadow:0px 15px 35px rgba(0,0,0,.35);
+}
+.circle{
+
+    position:absolute;
+
+    border-radius:50%;
+
+    background:rgba(255,255,255,.15);
+
+    backdrop-filter:blur(5px);
+
+    animation:float 8s infinite ease-in-out;
+
+}
+
+.c1{
+
+    width:180px;
+    height:180px;
+
+    top:40px;
+    left:70px;
+
+}
+
+.c2{
+
+    width:120px;
+    height:120px;
+
+    right:100px;
+    bottom:80px;
+
+    animation-delay:2s;
+
+}
+
+.c3{
+
+    width:80px;
+    height:80px;
+
+    top:120px;
+    right:250px;
+
+    animation-delay:4s;
+
+}
+
+@keyframes float{
+
+0%{
+
+transform:translateY(0px);
+
+}
+
+50%{
+
+transform:translateY(-30px);
+
+}
+
+100%{
+
+transform:translateY(0px);
+
+}
+
+}
+/* ===========================
+   GLOW EFFECT
+=========================== */
+
+.card-box::before{
+
+    content:"";
+
+    position:absolute;
+
+    top:-50%;
+
+    left:-50%;
+
+    width:200%;
+
+    height:200%;
+
+    background:linear-gradient(
+        60deg,
+        transparent,
+        rgba(255,255,255,.15),
+        transparent
+    );
+
+    transform:rotate(25deg);
+
+    animation:shine 6s linear infinite;
+
+    pointer-events:none;
+
+}
+
+@keyframes shine{
+
+    0%{
+        transform:translateX(-120%) rotate(25deg);
+    }
+
+    100%{
+        transform:translateX(120%) rotate(25deg);
+    }
+
+}
+
+.card-box{
+
+    position:relative;
+
+    overflow:hidden;
+
+}
+
+.student-btn{
+
+    box-shadow:0 0 20px rgba(14,165,233,.45);
+
+}
+
+.register-btn{
+
+    box-shadow:0 0 20px rgba(34,197,94,.45);
+
+}
+
+.admin-btn{
+
+    box-shadow:0 0 20px rgba(0,0,0,.45);
+
+}
+html,
+body{
+
+width:100%;
+
+height:100%;
+
+overflow:hidden;
+
+}
+
+.card-box{
+
+animation:entry .8s ease;
+
+}
+
+@keyframes entry{
+
+0%{
+
+opacity:0;
+
+transform:scale(.82) translateY(50px);
+
+}
+
+100%{
+
+opacity:1;
+
+transform:scale(1) translateY(0);
+
+}
+
+}
+
+.card-box h2{
+
+color:white;
+
+font-size:34px;
+
+font-weight:700;
+
+margin-top:15px;
+
+}
+
+.card-box p{
+
+color:#e5e7eb;
+
+margin:18px 0 30px;
+
+font-size:17px;
+
+}
+
+.rocket{
+
+font-size:72px;
+
+animation:bounce 1.6s infinite alternate;
+
+}
+
+@keyframes bounce{
+
+0%{
+
+transform:translateY(0);
+
+}
+
+100%{
+
+transform:translateY(-18px);
+
+}
+
+}

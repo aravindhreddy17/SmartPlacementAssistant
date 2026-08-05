@@ -7,71 +7,327 @@
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+
+background:linear-gradient(135deg,#0f172a,#1d4ed8,#7c3aed);
+
+min-height:100vh;
+
+font-family:Poppins,sans-serif;
+
+}
+
+.profile-box{
+
+margin-top:40px;
+
+background:rgba(255,255,255,.12);
+
+backdrop-filter:blur(15px);
+
+border-radius:20px;
+
+padding:35px;
+
+color:white;
+
+box-shadow:0 20px 40px rgba(0,0,0,.35);
+
+}
+
+.form-control,
+.form-select{
+
+background:rgba(255,255,255,.12);
+
+color:white;
+
+border:none;
+
+}
+
+.form-control::placeholder{
+
+color:#ddd;
+
+}
+
+.form-control:focus,
+.form-select:focus{
+
+background:rgba(255,255,255,.18);
+
+color:white;
+
+box-shadow:none;
+
+}
+
+
+label{
+
+margin-top:12px;
+
+font-weight:600;
+
+}
+
+.form-select option{
+
+background:#1e293b;
+
+color:white;
+
+}
+
+</style>
+
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container mt-5">
+<div class="container">
 
 <div class="row justify-content-center">
 
-<div class="col-md-6">
+<div class="col-lg-8">
 
-<div class="card shadow">
+<div class="profile-box">
 
-<div class="card-header bg-primary text-white">
+<h2 class="text-center mb-4">
 
-<h3>Edit Profile</h3>
+✏ Complete Your Profile
 
-</div>
-
-<div class="card-body">
+</h2>
 
 <form method="POST">
 
-<div class="mb-3">
+    <div class="row">
 
-<label>Name</label>
+<div class="col-md-6">
+
+<label>Phone Number</label>
 
 <input
 type="text"
-name="name"
-value="{{ student.name }}"
+name="phone"
 class="form-control"
-required>
+value="{{ student.phone or '' }}">
 
 </div>
 
-<div class="mb-3">
+<div class="col-md-6">
 
-<label>Password</label>
+<label>Gender</label>
+
+<select name="gender" class="form-select">
+
+<option value="">Select</option>
+
+<option value="Male"
+{% if student.gender=="Male" %}selected{% endif %}>
+Male
+</option>
+
+<option value="Female"
+{% if student.gender=="Female" %}selected{% endif %}>
+Female
+</option>
+
+<option value="Other"
+{% if student.gender=="Other" %}selected{% endif %}>
+Other
+</option>
+
+</select>
+
+</div>
+
+</div>
+
+<label>Date of Birth</label>
 
 <input
-type="password"
-name="password"
-value="{{ student.password }}"
+type="date"
+name="dob"
 class="form-control"
-required>
+value="{{ student.dob or '' }}">
+
+<hr>
+
+<h4>10th Details</h4>
+
+<label>School Name</label>
+
+<input
+type="text"
+name="tenth_school"
+class="form-control"
+value="{{ student.tenth_school or '' }}">
+
+<label>Percentage</label>
+
+<input
+type="number"
+step="0.01"
+name="tenth_percentage"
+class="form-control"
+value="{{ student.tenth_percentage or '' }}">
+
+<hr>
+
+<h4>Intermediate / Diploma</h4>
+
+<label>Qualification</label>
+
+<select name="qualification" class="form-select">
+
+<option value="">Select</option>
+
+<option value="Inter"
+{% if student.qualification=="Inter" %}selected{% endif %}>
+Intermediate
+</option>
+
+<option value="Diploma"
+{% if student.qualification=="Diploma" %}selected{% endif %}>
+Diploma
+</option>
+
+</select>
+
+<div id="interFields">
+
+<h5 class="mt-3">Intermediate Details</h5>
+
+<label>Intermediate College</label>
+
+<input
+type="text"
+name="inter_college"
+class="form-control"
+value="{{ student.inter_college or '' }}">
+
+<label>Intermediate Percentage</label>
+
+<input
+type="number"
+step="0.01"
+name="inter_percentage"
+class="form-control"
+value="{{ student.inter_percentage or '' }}">
 
 </div>
 
-<button class="btn btn-success w-100">
+<div id="diplomaFields">
 
-Update Profile
+<h5 class="mt-3">Diploma Details</h5>
 
-</button>
+<label>Diploma College</label>
 
-</form>
+<input
+type="text"
+name="diploma_college"
+class="form-control"
+value="{{ student.diploma_college or '' }}">
+
+<label>Diploma Percentage</label>
+
+<input
+type="number"
+step="0.01"
+name="diploma_percentage"
+class="form-control"
+value="{{ student.diploma_percentage or '' }}">
+
+</div>
+
+<hr>
+
+<h4>B.Tech Details</h4>
+
+<label>College Name</label>
+
+<input
+type="text"
+name="btech_college"
+class="form-control"
+value="{{ student.btech_college or '' }}">
+
+<label>Branch</label>
+
+<input
+type="text"
+name="branch"
+class="form-control"
+value="{{ student.branch or '' }}">
+
+<label>CGPA</label>
+
+<input
+type="number"
+step="0.01"
+name="cgpa"
+class="form-control"
+value="{{ student.cgpa or '' }}">
+
+<hr>
+
+<h4>Skills</h4>
+
+<label>Technical Skills</label>
+
+<textarea
+name="skills"
+class="form-control"
+rows="4"
+placeholder="Example:
+Python, C, Java, SQL, HTML, CSS, Flask, Arduino, ESP32, Drone Programming">{{ student.skills or '' }}</textarea>
+
+
+<hr>
+
+<h4>Address Details</h4>
+
+<label>Current Address</label>
+
+<textarea
+name="current_address"
+class="form-control"
+rows="3">{{ student.current_address or '' }}</textarea>
+
+<label>Permanent Address</label>
+
+<textarea
+name="permanent_address"
+class="form-control"
+rows="3">{{ student.permanent_address or '' }}</textarea>
 
 <br>
 
-<a href="/profile" class="btn btn-secondary w-100">
+<button
+type="submit"
+class="btn btn-success w-100">
 
-Back
+💾 Save Profile
+
+</button>
+
+<br><br>
+
+<a
+href="/profile"
+class="btn btn-secondary w-100">
+
+⬅ Back to Profile
 
 </a>
 
-</div>
+</form>
 
 </div>
 
@@ -81,6 +337,42 @@ Back
 
 </div>
 
-</body>
+</div>
 
-</html>
+<script>
+
+const qualification = document.querySelector("[name='qualification']");
+
+const interFields = document.getElementById("interFields");
+const diplomaFields = document.getElementById("diplomaFields");
+
+function toggleFields(){
+
+    if(qualification.value==="Inter"){
+
+        interFields.style.display="block";
+        diplomaFields.style.display="none";
+
+    }
+
+    else if(qualification.value==="Diploma"){
+
+        interFields.style.display="none";
+        diplomaFields.style.display="block";
+
+    }
+
+    else{
+
+        interFields.style.display="none";
+        diplomaFields.style.display="none";
+
+    }
+
+}
+
+qualification.addEventListener("change", toggleFields);
+
+window.onload = toggleFields;
+
+</script>
